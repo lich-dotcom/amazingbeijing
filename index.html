@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beijing Cultural Explorer</title>
+    <!-- 引入 Tailwind CSS 用於樣式 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Babel 用於解析 React 代碼 -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- 定義動畫樣式 -->
+    <style>
+        @keyframes fade-in-up {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+          animation: fade-in-up 0.6s ease-out forwards;
+        }
+        @keyframes scale-in {
+          from { opacity: 0; transform: scale(0.9); }
+          to { opacity: 1; transform: scale(1); }
+        }
+        .animate-scale-in {
+          animation: scale-in 0.3s ease-out forwards;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="root"></div>
+
+    <!-- React 應用程式邏輯 -->
+    <script type="text/babel" data-type="module">
+        // 從 CDN 引入 React 和必要的庫
+        import React, { useState, useEffect } from 'https://esm.sh/react@18.2.0';
+        import { createRoot } from 'https://esm.sh/react-dom@18.2.0/client';
+        // 引入 Lucide 圖標
+        import { Volume2, Star, MapPin, Utensils, ChevronRight, Home, Trophy, Smile, Frown, Check, ArrowRight, Languages } from 'https://esm.sh/lucide-react@0.263.1';
+
+        // --- 數據資料 (包含繁體中文翻譯) ---
+        const data = {
+          food: [
+            {
+              id: 'f1',
+              title: 'Peking Duck',
+              titleCN: '北京烤鴨',
+              category: 'Eat',
+              description: 'It is a must-try when you visit Beijing. The most popular part of the dish is the thin, crispy duck skin. It is simply irresistible.',
+              descriptionCN: '這是去北京旅遊必吃的美食。這道菜最受歡迎的部分是薄而脆的鴨皮。簡直讓人無法抗拒。',
+              fact: 'Famous for its thin, crispy skin.',
+              factCN: '以其薄而脆的皮聞名。',
+              color: 'bg-orange-100'
+            },
+            {
+              id: 'f2',
+              title: 'Jiaozi',
+              titleCN: '餃子',
+              category: 'Eat',
+              description: 'It can be found anywhere across Beijing. It is best served hot with soy sauce or even chili sauce.',
+              descriptionCN: '在北京隨處可見。最好趁熱沾醬油甚至辣椒醬吃。',
+              fact: 'Best served hot with soy sauce.',
+              factCN: '最好趁熱沾醬油吃。',
+              color: 'bg-yellow-100'
+            },
+            {
+              id: 'f3',
+              title: 'Jing Jiang Rousi',
+              titleCN: '京醬肉絲',
+              category: 'Eat',
+              description: 'It is popular because it is simple to make. It contains sliced pork cooked in sweet bean sauce and served with soy bean wraps.',
+              descriptionCN: '因為製作簡單而受歡迎。它是用甜麵醬炒豬肉絲，並搭配豆皮包著吃。',
+              fact: 'Sliced pork cooked in sweet bean sauce.',
+              factCN: '用甜麵醬烹製的切片豬肉。',
+              color: 'bg-red-100'
+            },
+            {
+              id: 'f4',
+              title: 'Mongolian Hotpot',
+              titleCN: '涮羊肉 (蒙古火鍋)',
+              category: 'Eat',
+              description: "It is a dish whose history dates back over 1,000 years. It is a large pot of boiling soup with lamb, vegetables and bread.",
+              descriptionCN: '這是一道擁有一千多年歷史的菜餚。它是一大鍋滾湯，裡面有羊肉、蔬菜和饅頭(燒餅)。',
+              fact: 'History dates back over 1,000 years.',
+              factCN: '歷史可追溯到一千多年前。',
+              color: 'bg-amber-100'
+            },
+            {
+              id: 'f5',
+              title: 'Donkey Burgers',
+              titleCN: '驢肉火燒',
+              category: 'Eat',
+              description: 'It originated from Baoding in northern Hebei Province. Shredded donkey meat is served in a piping-hot, crunchy bun with a green pepper relish.',
+              descriptionCN: '它起源於河北省北部的保定。將撕碎的驢肉夾在熱騰騰、酥脆的火燒(麵餅)裡，配上青椒。',
+              fact: 'Originated from Baoding, Hebei Province.',
+              factCN: '源自河北省保定。',
+              color: 'bg-orange-50'
+            },
+            {
+              id: 'f6',
+              title: 'Tuckahoe Pie',
+              titleCN: '茯苓餅',
+              category: 'Eat',
+              description: 'It is a traditional paper-thin snack in the shape of a full moon. It consists of a basic pancake wrapped in sugar, honey, and an assortment of nuts.',
+              descriptionCN: '這是一種傳統的薄如紙的零食，形狀像滿月。它由基本的薄餅包裹著糖、蜂蜜和各種堅果組成。',
+              fact: 'Paper-thin snack in the shape of a full moon.',
+              factCN: '形狀像滿月的薄紙零食。',
+              color: 'bg-yellow-50'
+            }
+          ],
+          places: [
+            {
+              id: 'p1',
+              title: 'The Forbidden City',
+              titleCN: '紫禁城 (故宮)',
+              category: 'Visit',
+              description: 'It is a massive palace which was built in the early 15th century. It was the home of Chinese emperors for many years. Today, visitors can walk through its tall red gates and see the shiny golden roofs that make the palace look magical.',
+              descriptionCN: '這是一座建於15世紀初的宏偉宮殿。它是中國皇帝居住多年的家。今天，遊客可以穿過高大的紅門，看到讓宮殿看起來很神奇的閃亮金色屋頂。',
+              fact: 'Home of Chinese emperors for many years.',
+              factCN: '中國皇帝多年的家。',
+              color: 'bg-red-100'
+            },
+            {
+              id: 'p2',
+              title: 'The Summer Palace',
+              titleCN: '頤和園',
+              category: 'Visit',
+              description: 'It is a lovely garden retreat. Chinese emperors used to relax and enjoy the beautiful surroundings. You can enjoy boat rides on the lake, walk across famous bridges, climb scenic hills, and explore beautiful temples and pavilions.',
+              descriptionCN: '這是一個可愛的花園度假勝地。中國皇帝過去常在這裡放鬆身心，享受美麗的環境。你可以享受湖上泛舟，走過著名的橋樑，爬上風景秀麗的山丘，探索美麗的寺廟和涼亭。',
+              fact: 'A lovely garden retreat for emperors.',
+              factCN: '皇帝的可愛花園度假勝地。',
+              color: 'bg-emerald-100'
+            },
+            {
+              id: 'p3',
+              title: 'Wangfujing Street',
+              titleCN: '王府井大街',
+              category: 'Visit',
+              description: 'It is a buzzing street in Beijing. It is known for its vibrant atmosphere. There are many different stores, restaurants and street food vendors. It is a suitable place for you to go shopping and enjoy scrumptious street food!',
+              descriptionCN: '這是北京一條熱鬧的街道。它以充滿活力的氣氛而聞名。有許多不同的商店、餐館和街頭小吃攤販。這是一個適合你去購物和享受美味街頭小吃的地方！',
+              fact: 'A buzzing street known for shopping and street food.',
+              factCN: '以購物和街頭小吃聞名的熱鬧街道。',
+              color: 'bg-blue-100'
+            },
+            {
+              id: 'p4',
+              title: 'Tiananmen Square',
+              titleCN: '天安門廣場',
+              category: 'Visit',
+              description: 'It is a large public area. It is famous for its historical significance and grandeur. It serves as a gathering place for important events and ceremonies. On the National Day, you can watch soldiers marching into the square and doing the flag-raising ceremony.',
+              descriptionCN: '這是一個大型公共區域。它以其歷史意義和宏偉而聞名。它是重要活動和儀式的聚集地。在國慶節，你可以觀看士兵行進進入廣場並舉行升旗儀式。',
+              fact: 'Large public area for important events.',
+              factCN: '舉辦重要活動的大型公共區域。',
+              color: 'bg-stone-100'
+            },
+            {
+              id: 'p5',
+              title: 'The Great Wall at Badaling',
+              titleCN: '八達嶺長城',
+              category: 'Visit',
+              description: 'It is a famous section of the Great Wall of China. It is a long and winding structure that was built to protect China from invaders. When you go there, you can walk along the wall, take amazing photos, ride a cable car or toboggan.',
+              descriptionCN: '這是中國長城著名的一段。它是為了保護中國免受入侵者侵害而建造的蜿蜒長建築。當你去那裡時，你可以沿著城牆走，拍出驚人的照片，乘坐纜車或滑道車。',
+              fact: 'Built to protect China from invaders.',
+              factCN: '為了保護中國免受入侵者侵害而建。',
+              color: 'bg-gray-200'
+            },
+            {
+              id: 'p6',
+              title: '798 Art Zone',
+              titleCN: '798 藝術區',
+              category: 'Visit',
+              description: 'It is an artistic neighbourhood filled with unique galleries and colourful street art where artists showcase their works. You can explore the galleries and relax in trendy cafés.',
+              descriptionCN: '這是一個充滿獨特畫廊和多彩街頭藝術的藝術街區，藝術家在這裡展示他們的作品。你可以探索畫廊並在時尚的咖啡館放鬆身心。',
+              fact: 'An artistic neighbourhood with galleries.',
+              factCN: '一個充滿畫廊的藝術街區。',
+              color: 'bg-purple-100'
+            }
+          ]
+        };
+
+        // --- 組件部分 ---
+
+        const TTSButton = ({ text, label = "Listen" }) => {
+          const [speaking, setSpeaking] = useState(false);
+
+          const speak = (e) => {
+            e.stopPropagation();
+            if ('speechSynthesis' in window) {
+              window.speechSynthesis.cancel();
+              const utterance = new SpeechSynthesisUtterance(text);
+              utterance.lang = 'en-US';
+              utterance.rate = 0.9;
+              
+              utterance.onstart = () => setSpeaking(true);
+              utterance.onend = () => setSpeaking(false);
+              
+              window.speechSynthesis.speak(utterance);
+            } else {
+              alert("Text-to-speech is not supported in this browser.");
+            }
+          };
+
+          return (
+            <button 
+              onClick={speak}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-bold transition-all ${speaking ? 'bg-yellow-400 text-yellow-900 scale-105' : 'bg-white/80 text-gray-700 hover:bg-white shadow-sm'}`}
+            >
+              <Volume2 size={16} className={speaking ? 'animate-pulse' : ''} />
+              {label}
+            </button>
+          );
+        };
+
+        // 新增：可點擊翻譯的文字組件
+        const ClickableText = ({ text, textCN, className = "", as = "p" }) => {
+          const [showCN, setShowCN] = useState(false);
+          const Tag = as;
+
+          return (
+            <div 
+              onClick={(e) => { e.stopPropagation(); setShowCN(!showCN); }}
+              className={`group relative cursor-pointer select-none transition-all ${className}`}
+              title="Click to translate / 點擊翻譯"
+            >
+              {/* 英文版本 */}
+              <div className={`transition-all duration-300 ${showCN ? 'opacity-0 h-0 overflow-hidden absolute' : 'opacity-100 translate-y-0'}`}>
+                <Tag className="inline">{text}</Tag>
+                <span className="ml-2 inline-flex items-center gap-1 text-[10px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-[-2px]">
+                  <Languages size={10} /> 翻譯
+                </span>
+              </div>
+              
+              {/* 中文版本 */}
+              <div className={`transition-all duration-300 ${showCN ? 'opacity-100 translate-y-0' : 'opacity-0 h-0 overflow-hidden absolute translate-y-2'}`}>
+                <Tag className="inline text-blue-900">{textCN}</Tag>
+                <span className="ml-2 inline-flex items-center gap-1 text-[10px] bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded-full transform translate-y-[-2px]">
+                   English
+                </span>
+              </div>
+            </div>
+          );
+        };
+
+        function BeijingExplorer() {
+          const [view, setView] = useState('home');
+          const [category, setCategory] = useState(null);
+          const [selectedItem, setSelectedItem] = useState(null);
+          
+          const [score, setScore] = useState(0);
+          const [questionIndex, setQuestionIndex] = useState(0);
+          const [showFeedback, setShowFeedback] = useState(false);
+          const [isCorrect, setIsCorrect] = useState(false);
+          const [quizPool, setQuizPool] = useState([]);
+
+          useEffect(() => {
+            if (view === 'game') {
+              const allItems = [...data.food, ...data.places];
+              const shuffled = allItems.sort(() => 0.5 - Math.random()).slice(0, 5);
+              setQuizPool(shuffled);
+              setScore(0);
+              setQuestionIndex(0);
+              setShowFeedback(false);
+            }
+          }, [view]);
+
+          const handleStartStudy = (cat) => {
+            setCategory(cat);
+            setView('study');
+            setSelectedItem(null);
+          };
+
+          const handleAnswer = (option) => {
+            const currentQ = quizPool[questionIndex];
+            const correct = option === currentQ.title;
+            setIsCorrect(correct);
+            setShowFeedback(true);
+            
+            if (correct) {
+              setScore(s => s + 100);
+            }
+          };
+
+          const nextQuestion = () => {
+            setShowFeedback(false);
+            if (questionIndex < quizPool.length - 1) {
+              setQuestionIndex(i => i + 1);
+            } else {
+              setView('result');
+            }
+          };
+
+          const HomeView = () => (
+            <div className="flex flex-col items-center justify-center min-h-[80vh] gap-8 p-4">
+              <div className="text-center space-y-4 animate-fade-in-up">
+                <h1 className="text-5xl font-extrabold text-red-700 drop-shadow-sm tracking-tight">
+                  Explore Beijing
+                </h1>
+                <p className="text-xl text-gray-800 font-medium max-w-md mx-auto bg-white/60 p-2 rounded-lg backdrop-blur-sm">
+                  Welcome, explorer! Let's learn about the delicious food and amazing places in Beijing.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
+                <button 
+                  onClick={() => handleStartStudy('food')}
+                  className="group relative overflow-hidden p-8 bg-orange-100/90 hover:bg-orange-200/95 backdrop-blur-md rounded-3xl transition-all hover:scale-105 hover:shadow-xl text-left border-4 border-white shadow-lg"
+                >
+                  <div className="absolute top-0 right-0 p-4 opacity-20 group-hover:opacity-40 transition-opacity">
+                    <Utensils size={100} className="text-orange-600" />
+                  </div>
+                  <h2 className="text-3xl font-bold text-orange-800 mb-2">Things to Eat</h2>
+                  <p className="text-orange-700 font-medium">Learn about Peking Duck, Jiaozi & more!</p>
+                </button>
+
+                <button 
+                  onClick={() => handleStartStudy('places')}
+                  className="group relative overflow-hidden p-8 bg-red-100/90 hover:bg-red-200/95 backdrop-blur-md rounded-3xl transition-all hover:scale-105 hover:shadow-xl text-left border-4 border-white shadow-lg"
+                >
+                  <div className="absolute top-0 right-0 p-4 opacity-20 group-hover:opacity-40 transition-opacity">
+                    <MapPin size={100} className="text-red-600" />
+                  </div>
+                  <h2 className="text-3xl font-bold text-red-800 mb-2">Places to Visit</h2>
+                  <p className="text-red-700 font-medium">Explore the Great Wall, Forbidden City & more!</p>
+                </button>
+              </div>
+
+              <button 
+                onClick={() => setView('game')}
+                className="w-full max-w-2xl mt-4 bg-yellow-400 hover:bg-yellow-500 text-yellow-900 text-2xl font-bold py-6 rounded-3xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3 border-4 border-white"
+              >
+                <Star className="fill-current" />
+                Take the Quiz Challenge
+                <Star className="fill-current" />
+              </button>
+            </div>
+          );
+
+          const StudyView = () => {
+            const items = data[category];
+
+            return (
+              <div className="max-w-4xl mx-auto p-4">
+                <div className="flex items-center justify-between mb-6">
+                  <button onClick={() => setView('home')} className="text-gray-600 bg-white/80 px-4 py-2 rounded-full hover:bg-white hover:text-red-600 font-bold flex items-center gap-2 shadow-sm backdrop-blur-sm transition-all">
+                    <Home size={20} /> Back Home
+                  </button>
+                  <h2 className="text-3xl font-bold text-gray-800 capitalize bg-white/60 px-4 py-1 rounded-lg backdrop-blur-sm">
+                    {category === 'food' ? 'Delicious Food 🥟' : 'Amazing Places 🏯'}
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {items.map((item) => (
+                    <div 
+                      key={item.id}
+                      onClick={() => setSelectedItem(item)}
+                      className={`cursor-pointer rounded-2xl p-6 shadow-md hover:shadow-xl transition-all hover:-translate-y-1 border-2 border-transparent hover:border-red-300 ${item.color} flex flex-col justify-between h-64 bg-opacity-90 backdrop-blur-sm`}
+                    >
+                      <div>
+                        <div className="flex justify-between items-start mb-4">
+                          <span className="bg-white/50 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide text-gray-600">
+                            {item.category}
+                          </span>
+                          <TTSButton text={item.title} label="" />
+                        </div>
+                        {/* 在卡片上也可點擊標題翻譯 */}
+                        <ClickableText 
+                          as="h3" 
+                          text={item.title} 
+                          textCN={item.titleCN} 
+                          className="text-2xl font-bold text-gray-800 mb-2 leading-tight" 
+                        />
+                      </div>
+                      <div className="mt-auto flex items-center text-gray-700 font-bold group">
+                         Learn More <ChevronRight className="group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {selectedItem && (
+                  <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setSelectedItem(null)}>
+                    <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-scale-in" onClick={e => e.stopPropagation()}>
+                      <div className={`h-32 ${selectedItem.color} w-full flex items-center justify-center relative`}>
+                         <h2 className="text-4xl font-extrabold text-gray-800/20 uppercase tracking-widest text-center px-4">
+                            {selectedItem.title}
+                         </h2>
+                         <button onClick={() => setSelectedItem(null)} className="absolute top-4 right-4 bg-white rounded-full p-2 hover:bg-gray-100">✕</button>
+                      </div>
+                      
+                      <div className="p-8">
+                        <div className="flex items-center justify-between mb-4">
+                           {/* 標題點擊翻譯 */}
+                           <ClickableText 
+                              as="h2" 
+                              text={selectedItem.title} 
+                              textCN={selectedItem.titleCN} 
+                              className="text-3xl font-bold text-gray-800" 
+                           />
+                           <TTSButton text={`${selectedItem.title}. ${selectedItem.description}`} label="Listen to Story" />
+                        </div>
+                        
+                        {/* 描述點擊翻譯 */}
+                        <div className="mb-6">
+                            <ClickableText 
+                                text={selectedItem.description} 
+                                textCN={selectedItem.descriptionCN} 
+                                className="text-xl text-gray-600 leading-relaxed" 
+                            />
+                        </div>
+
+                        <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                          <h4 className="font-bold text-blue-800 mb-1 flex items-center gap-2">
+                            <Star size={16} className="fill-blue-500 text-blue-500" /> 
+                            Fun Fact:
+                          </h4>
+                          {/* 小知識點擊翻譯 */}
+                          <ClickableText 
+                             text={selectedItem.fact} 
+                             textCN={selectedItem.factCN} 
+                             className="text-blue-700" 
+                          />
+                        </div>
+                        
+                        <div className="mt-4 text-center text-xs text-gray-400">
+                           Tip: Click any text to translate / 點擊文字可翻譯
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          };
+
+          const GameView = () => {
+            if (quizPool.length === 0) return <div>Loading...</div>;
+            const currentQ = quizPool[questionIndex];
+            
+            const generateOptions = () => {
+              const allTitles = [...data.food, ...data.places].map(i => i.title);
+              const wrongOptions = allTitles.filter(t => t !== currentQ.title)
+                                          .sort(() => 0.5 - Math.random())
+                                          .slice(0, 3);
+              return [...wrongOptions, currentQ.title].sort(() => 0.5 - Math.random());
+            };
+
+            return (
+              <div className="max-w-2xl mx-auto p-6 min-h-[80vh] flex flex-col justify-center">
+                <div className="flex justify-between items-center mb-8">
+                  <div className="text-xl font-bold text-gray-600 bg-white/80 px-3 py-1 rounded-lg backdrop-blur-sm">Question {questionIndex + 1} / 5</div>
+                  <div className="text-xl font-bold text-yellow-600 flex items-center gap-2 bg-white/90 px-3 py-1 rounded-lg backdrop-blur-sm shadow-sm">
+                     <Trophy size={24} /> {score} pts
+                  </div>
+                </div>
+
+                <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-xl p-8 border-b-8 border-gray-100 relative overflow-hidden">
+                  <div className="mb-6">
+                     <span className="inline-block bg-blue-100 text-blue-800 text-sm font-bold px-3 py-1 rounded-full mb-3">
+                       Guess the {currentQ.category === 'Eat' ? 'Food' : 'Place'}
+                     </span>
+                     <p className="text-2xl font-medium text-gray-800 leading-snug">
+                       "{currentQ.description}"
+                     </p>
+                     <div className="mt-4">
+                       <TTSButton text={currentQ.description} label="Listen" />
+                     </div>
+                  </div>
+
+                  {!showFeedback ? (
+                    <div className="grid grid-cols-1 gap-3">
+                      {generateOptions().map((opt, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => handleAnswer(opt)}
+                          className="p-4 text-left rounded-xl border-2 border-gray-100 hover:border-blue-400 hover:bg-blue-50 transition-all font-bold text-gray-700 text-lg"
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className={`rounded-xl p-6 ${isCorrect ? 'bg-green-100 border-2 border-green-200' : 'bg-red-50 border-2 border-red-100'} animate-fade-in`}>
+                      <div className="flex items-center gap-4 mb-3">
+                        {isCorrect ? <Check size={40} className="text-green-600" /> : <Frown size={40} className="text-red-500" />}
+                        <div>
+                          <h3 className={`text-2xl font-bold ${isCorrect ? 'text-green-800' : 'text-red-800'}`}>
+                            {isCorrect ? 'Fantastic!' : 'Good try!'}
+                          </h3>
+                          <p className="text-gray-700 font-medium">
+                            {isCorrect 
+                              ? "You know Beijing very well! Keep it up!" 
+                              : `The correct answer is ${currentQ.title}.`}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      {!isCorrect && (
+                         <div className="bg-white/60 p-3 rounded-lg text-sm text-gray-600 italic mb-4">
+                           Remember: {currentQ.fact}
+                         </div>
+                      )}
+
+                      <button 
+                        onClick={nextQuestion}
+                        className="bg-gray-800 text-white px-6 py-3 rounded-xl font-bold hover:bg-black transition-colors flex items-center gap-2 ml-auto"
+                      >
+                        Next Question <ArrowRight size={18} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          };
+
+          const ResultView = () => (
+            <div className="flex flex-col items-center justify-center min-h-[80vh] p-6 text-center">
+              <div className="bg-white/95 backdrop-blur-md p-10 rounded-3xl shadow-2xl border-b-8 border-yellow-400 max-w-md w-full animate-bounce-in">
+                <Trophy size={80} className="mx-auto text-yellow-400 mb-6" />
+                <h2 className="text-4xl font-extrabold text-gray-800 mb-2">Quiz Complete!</h2>
+                <p className="text-gray-500 mb-6">You've explored Beijing like a pro.</p>
+                
+                <div className="text-6xl font-black text-gray-800 mb-8">
+                  {score} <span className="text-2xl text-gray-400 font-bold">pts</span>
+                </div>
+
+                <div className="space-y-3">
+                  <button 
+                    onClick={() => setView('game')}
+                    className="w-full bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-bold py-3 rounded-xl transition-colors"
+                  >
+                    Play Again
+                  </button>
+                  <button 
+                    onClick={() => setView('home')}
+                    className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl transition-colors"
+                  >
+                    Back to Home
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+
+          return (
+            <div 
+                className="min-h-screen font-sans text-slate-800 selection:bg-red-200 bg-cover bg-center bg-fixed"
+                style={{
+                  backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url("https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=1920&q=80")'
+                }}
+            >
+              <header className="bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-red-100 px-6 py-4 flex justify-between items-center shadow-sm">
+                <div className="flex items-center gap-2 text-red-600" onClick={() => setView('home')}>
+                  <MapPin className="fill-red-600 text-white" />
+                  <span className="font-extrabold text-xl tracking-tight cursor-pointer">Beijing<span className="text-gray-800">Kids</span></span>
+                </div>
+                <div className="text-sm font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                  Grade 6 Self-Study
+                </div>
+              </header>
+
+              <main className="container mx-auto pb-12">
+                {view === 'home' && <HomeView />}
+                {view === 'study' && <StudyView />}
+                {view === 'game' && <GameView />}
+                {view === 'result' && <ResultView />}
+              </main>
+
+              <footer className="text-center py-6 text-gray-600 text-sm font-medium bg-white/40 backdrop-blur-sm mt-auto">
+                <p>© 2026 Beijing Cultural Explorer • Learning made fun!</p>
+              </footer>
+            </div>
+          );
+        }
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<BeijingExplorer />);
+    </script>
+</body>
+</html>
